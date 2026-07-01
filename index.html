@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Ledger 🖤</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
+
+        :root {
+            --primary: #e63956;
+            --primary-hover: #b81d36;
+            --bg-gradient: linear-gradient(135deg, #140709 0%, #2a0810 100%);
+            --text-main: #fff0f2;
+            --text-muted: #a38186;
+            --card-bg: rgba(26, 12, 15, 0.75);
+            --border-glow: rgba(230, 57, 86, 0.2);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Dark, heavy vignette around the frame */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.95);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Velvet Crimson Ambient Glows */
+        .glow-1, .glow-2 {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 1;
+            opacity: 0.4;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glow-1 { width: 400px; height: 400px; background: #b81d36; top: -100px; left: -100px; }
+        .glow-2 { width: 500px; height: 500px; background: #e63956; bottom: -150px; right: -150px; }
+
+        /* Sleek Obsidian Glassmorphism Container */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 3.5rem 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 
+                        inset 0 0 0 1px rgba(230, 57, 86, 0.25);
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            z-index: 2;
+            box-sizing: border-box;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card:hover {
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), 
+                        inset 0 0 0 1px rgba(230, 57, 86, 0.45);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-main);
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 0.4rem;
+            margin-top: 0;
+            text-transform: uppercase;
+        }
+
+        h1 span {
+            color: var(--primary);
+            text-shadow: 0 0 15px rgba(230, 57, 86, 0.5);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 0.7rem;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input[type="text"], input[type="url"], textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid rgba(230, 57, 86, 0.2);
+            background: rgba(15, 5, 7, 0.6);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text-main);
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            background: rgba(20, 7, 10, 0.9);
+            box-shadow: 0 0 15px rgba(230, 57, 86, 0.25);
+        }
+
+        textarea {
+            resize: none;
+            height: 85px;
+        }
+
+        /* Interactive Command Slider Container */
+        .slider-container {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(230, 57, 86, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.4s ease;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 10px;
+            background: rgba(230, 57, 86, 0.2);
+            outline: none;
+            margin: 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary);
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+        }
+
+        #priorityLabel {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary);
+            text-align: center;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        /* Submissive Execution Button */
+        button {
+            width: 100%;
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--primary);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: var(--primary);
+            box-shadow: 0 0 25px rgba(230, 57, 86, 0.5);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            border-color: #4a3235;
+            color: #6e5356;
+            cursor: not-allowed;
+        }
+
+        .hidden { display: none; }
+        
+        .success-state {
+            animation: scaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .heart-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: rhythmicPulse 1.5s infinite ease-in-out alternate;
+        }
+
+        @keyframes scaleUp {
+            from { opacity: 0; transform: scale(0.97) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes rhythmicPulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(230,57,86,0.2)); }
+            100% { transform: scale(1.08); filter: drop-shadow(0 0 15px rgba(230,57,86,0.6)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-1" id="glow1"></div>
+    <div class="glow-2" id="glow2"></div>
+
+    <div class="card" id="formCard">
+        <h1>Your <span>Demands</span> 🖤</h1>
+        <div class="subtitle">Log your desires here, Dear Goddess <br> I will take care of them for you</div>
+        
+        <form id="wishlistForm">
+            <div class="form-group">
+                <label for="itemName">Item Name</label>
+                <input type="text" id="itemName" required placeholder="What can I get for you baby?">
+            </div>
+
+            <div class="form-group">
+                <label for="price">Approx. Price</label>
+                <input type="text" id="price" placeholder="Milk me dry Goddess">
+            </div>
+
+            <div class="form-group">
+                <label for="link">Direct Link</label>
+                <input type="url" id="link" placeholder="Where can I buy this from Mommy?">
+            </div>
+            
+            <div class="form-group">
+                <label for="notes">Notes</label>
+                <textarea id="notes" placeholder="Anything I should know? Sizing/color options or anything else"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Urgency Parameter</label>
+                <div class="slider-container" id="sliderPod">
+                    <input type="range" id="priority" min="1" max="5" value="3" oninput="updatePriorityText(this.value)">
+                    <div id="priorityLabel">Prettyyy 👀</div>
+                </div>
+            </div>
+            
+            <button type="submit" id="submitBtn">Send to daddy</button>
+        </form>
+    </div>
+
+    <div class="card success-state hidden" id="successCard">
+        <div class="heart-icon"> Added </div>
+        <h1>Logged & Secured</h1>
+        <div class="subtitle" style="margin-bottom: 2.5rem; font-weight: 500;">I will work hard to get this ASAP for you, Mommy</div>
+        <button onclick="resetForm()" style="border-color: rgba(255,255,255,0.15); color: var(--text-muted);">Make another demand</button>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-kMypB0UiOlVQ_-6mmFoWuVFSElbKxUtgsj7ItKA4JcIJ6bHGl5mlSOv6iHGP6-9I/exec";
+
+        const priorityMap = {
+            1: "1 - It's nice 🥱",
+            2: "2 - Kinda cute 😏",
+            3: "3 - Prettyyy 👀",
+            4: "4 - Really like it 🔥",
+            5: "5 - Get it ASAP, paypig 🚨"
+        };
+
+        function updatePriorityText(val) {
+            document.getElementById('priorityLabel').innerText = priorityMap[val];
+            
+            const sliderPod = document.getElementById('sliderPod');
+            const label = document.getElementById('priorityLabel');
+            const glow1 = document.getElementById('glow1');
+            const glow2 = document.getElementById('glow2');
+
+            if (val === "5") {
+                // Crimson emergency overrides for max level intensity
+                sliderPod.style.background = "rgba(230, 57, 86, 0.1)";
+                sliderPod.style.borderColor = "rgba(230, 57, 86, 0.6)";
+                label.style.color = "#ff4d6d";
+                glow1.style.background = "#ff143b";
+                glow2.style.background = "#ff4d6d";
+                glow1.style.opacity = "0.6";
+                glow2.style.opacity = "0.6";
+            } else {
+                sliderPod.style.background = "rgba(0, 0, 0, 0.4)";
+                sliderPod.style.borderColor = "rgba(230, 57, 86, 0.15)";
+                label.style.color = "var(--primary)";
+                glow1.style.background = "#b81d36";
+                glow2.style.background = "#e63956";
+                glow1.style.opacity = "0.4";
+                glow2.style.opacity = "0.4";
+            }
+        }
+
+        document.getElementById('wishlistForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Adding to wishlist";
+            btn.disabled = true;
+
+            const payload = {
+                itemName: document.getElementById('itemName').value,
+                price: document.getElementById('price').value || "N/A",
+                link: document.getElementById('link').value || "N/A",
+                notes: document.getElementById('notes').value || "N/A",
+                priority: priorityMap[document.getElementById('priority').value]
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', 
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                document.getElementById('formCard').classList.add('hidden');
+                document.getElementById('successCard').classList.remove('hidden');
+            })
+            .catch(error => {
+                alert("The system glitched. Alert Daddy");
+                console.error(error);
+                btn.innerText = "Send to daddy";
+                btn.disabled = false;
+            });
+        });
+
+        function resetForm() {
+            document.getElementById('wishlistForm').reset();
+            updatePriorityText(3);
+            document.getElementById('successCard').classList.add('hidden');
+            document.getElementById('formCard').classList.remove('hidden');
+            document.getElementById('submitBtn').innerText = "Send to daddy";
+            document.getElementById('submitBtn').disabled = false;
+        }
+    </script>
+</body>
+</html>
